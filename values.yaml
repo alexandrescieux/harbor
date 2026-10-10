@@ -76,5 +76,5 @@ harbor:
         storageClass: nvme-rbd
         size: 5Gi
 
-  harborAdminPassword: "Harbor-Admin-Secure-2026!"
+  harborAdminPassword: "Credible9-Unreached-Grip"
   secretKey: "b4c9e821df60a153"
