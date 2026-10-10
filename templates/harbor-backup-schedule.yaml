@@ -1,0 +1,14 @@
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.backup.namespace }}
+  annotations:
+    velero.io/csi-volumesnapshot-class: {{ .Values.backup.volumesnapshotclass }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  template:
+    includedNamespaces:
+    - {{ .Release.Namespace }}
+    ttl: {{ .Values.backup.ttl }}
+    snapshotMoveData: true

@@ -1,0 +1,17 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.certificate.harbor.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  privateKey:
+    rotationPolicy: {{ .Values.certificate.harbor.rotationPolicy }}
+  secretName: {{ .Values.certificate.harbor.name }}
+  issuerRef:
+    name: {{ .Values.certificate.harbor.issuer }}
+    kind: {{ .Values.certificate.harbor.kind }}
+  commonName: {{ index .Values.ingress.harbor.hosts 0 }}
+  dnsNames:
+  {{- range .Values.ingress.harbor.hosts }}
+  - {{ . }}
+  {{- end }}

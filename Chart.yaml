@@ -1,0 +1,19 @@
+apiVersion: v2
+name: harbor
+version: 1.19.2
+description: Deploy Harbor registry server
+type: application
+keywords:
+  - harbor
+  - docker
+  - registry
+  - oci
+home: https://goharbor.io/
+sources:
+  - https://github.com/goharbor/harbor
+  - https://github.com/goharbor/harbor-helm
+appVersion: 2.15.2
+dependencies:
+  - name: harbor
+    version: 1.19.2
+    repository: https://helm.goharbor.io

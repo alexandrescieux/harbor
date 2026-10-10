@@ -1,0 +1,80 @@
+certificate:
+  harbor:
+    name: harbor
+    issuer: letsencrypt-prod-njalla
+    kind: ClusterIssuer
+    rotationPolicy: Always
+
+ingress:
+  harbor:
+    name: harbor
+    hosts:
+      - harbor.scieux.net
+
+storageclass:
+  name: nvme-rbd
+  driver: rbd.csi.ceph.com
+  clusterID: ceph-dxp2800
+  secret: ceph-dxp2800-rbd
+  secretNamespace: ceph-csi
+
+backup:
+  name: harbor
+  namespace: velero
+  volumesnapshotclass: nvme-rbd
+  deletionPolicy: Delete # Supprime le snapshot quand le VolumeSnapshot est supprimé
+  schedule: 0 3 * * * # Tous les jours à 3h du matin
+  ttl: 720h0m0s # Garde les backups 30 jours
+  snapshotMoveData: true # Active la copie des snapshots des PVC vers le stockage externe
+
+harbor:
+  updateStrategy:
+    type: Recreate
+
+  expose:
+    type: ingress
+    tls:
+      enabled: true
+      certSource: secret
+      secret:
+        secretName: harbor
+    ingress:
+      hosts:
+        core: harbor.scieux.net
+      className: traefik
+      annotations:
+        nginx.ingress.kubernetes.io/proxy-body-size: "0"
+
+  externalURL: https://harbor.scieux.net
+
+  persistence:
+    enabled: true
+    resourcePolicy: "keep"
+    imageChartStorage:
+      disableredirect: true
+      type: s3
+      s3:
+        region: default
+        bucket: harbor
+        accesskey: "QF9QI8QGAMXH3MIZMBO7"
+        secretkey: "aelR07Oe1STSBQ1q7yvRsoKJGb5TRMgda7eWacXV"
+        regionendpoint: "https://s3.scieux.net"
+        secure: true
+        v4auth: true
+    persistentVolumeClaim:
+      jobservice:
+        jobLog:
+          storageClass: nvme-rbd
+          size: 2Gi
+      database:
+        storageClass: nvme-rbd
+        size: 10Gi
+      redis:
+        storageClass: nvme-rbd
+        size: 2Gi
+      trivy:
+        storageClass: nvme-rbd
+        size: 5Gi
+
+  harborAdminPassword: "Harbor-Admin-Secure-2026!"
+  secretKey: "b4c9e821df60a153"
