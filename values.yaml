@@ -78,3 +78,8 @@ harbor:
 
   harborAdminPassword: "Credible9-Unreached-Grip"
   secretKey: "b4c9e821df60a153"
+
+# Credentials for the Helm OCI publisher robot account
+helmPublisher:
+  username: "robot$helm-publisher"
+  password: "7Au7UQJ4e5aSce8kE79tA2txHE4H3fv2"
