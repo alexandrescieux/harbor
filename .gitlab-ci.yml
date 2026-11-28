@@ -1,0 +1,36 @@
+# Pipeline généré : validation sur les MR, déploiement sur main de la release déjà installée
+variables:
+  RELEASE: "harbor"
+  NAMESPACE: "harbor"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  image: harbor.scieux.net/dockerhub/alpine/k8s:1.34.1
+
+stages:
+  - validate
+  - deploy
+
+validate:
+  stage: validate
+  script:
+    - helm lint .
+    - helm template "$RELEASE" --namespace "$NAMESPACE" . > /dev/null
+
+deploy:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  resource_group: deploy
+  script:
+    # Ne déploie que si la release existe déjà : jamais d'installation initiale
+    - |
+      if ! helm status "$RELEASE" --namespace "$NAMESPACE" > /dev/null 2>&1; then
+        echo "Release $RELEASE absente du namespace $NAMESPACE : rien à déployer."
+        exit 0
+      fi
+    - helm upgrade "$RELEASE" --namespace "$NAMESPACE" --atomic --timeout 10m .
