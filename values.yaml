@@ -4,20 +4,17 @@ certificate:
     issuer: letsencrypt-prod-njalla
     kind: ClusterIssuer
     rotationPolicy: Always
-
 ingress:
   harbor:
     name: harbor
     hosts:
       - harbor.scieux.net
-
 storageclass:
   name: nvme-rbd
   driver: rbd.csi.ceph.com
   clusterID: ceph-dxp2800
   secret: ceph-dxp2800-rbd
   secretNamespace: ceph-csi
-
 backup:
   name: harbor
   namespace: velero
@@ -26,11 +23,9 @@ backup:
   schedule: 0 3 * * * # Tous les jours à 3h du matin
   ttl: 720h0m0s # Garde les backups 30 jours
   snapshotMoveData: true # Active la copie des snapshots des PVC vers le stockage externe
-
 harbor:
   updateStrategy:
     type: Recreate
-
   expose:
     type: ingress
     tls:
@@ -44,9 +39,7 @@ harbor:
       className: traefik
       annotations:
         nginx.ingress.kubernetes.io/proxy-body-size: "0"
-
   externalURL: https://harbor.scieux.net
-
   persistence:
     enabled: true
     resourcePolicy: "keep"
@@ -75,10 +68,98 @@ harbor:
       trivy:
         storageClass: nvme-rbd
         size: 5Gi
-
   harborAdminPassword: "Credible9-Unreached-Grip"
   secretKey: "b4c9e821df60a153"
-
+  # Secrets internes figés : sans eux, chaque helm upgrade les régénère au hasard,
+  # ce qui redémarre core/jobservice/registry et invalide les jetons (502 et erreurs d authentification).
+  core:
+    secret: tCLliXDeFvOsSu4f
+    xsrfKey: NQZmpKRlxv5P0jw7xePBy2gXXxUXrlNa
+    tokenKey: |
+      -----BEGIN RSA PRIVATE KEY-----
+      MIIEpQIBAAKCAQEA5w5FuPodldi2/zdxK8Nsu3Px9x7KqFrETVY4+MT/kZqpH158
+      QPSTPm61uq89HH4nHIAm0DJdNpU/L5aQ0Yk2Y3DJNjpiP/AuCAKYjy7gb1wRTXIS
+      uwkMP6M7z5o1yl7IXu03uR1CdRFSdl/AEWdz2lOYs7n1IuN/tzMgaP9+ihHqUhiP
+      zk0egKBtDtdS7n86eB576zVEs9oqc3/EIY4Rv/duqTSkrIMRQgpneDXktRALlBlu
+      JEmgijBJ2Pz/BVBP3Jy4JyQGt+8KfbZWO30FarLOwfQh49LPzJkf+sm5DMKOlFgg
+      OZiGiB0k96kj9femJIB/GTxYppFID+pybYfoFQIDAQABAoIBAGS3+/yeSrc/OMYX
+      zOVe0s8Dw74NVhn9NwTfSQZoGV/HI2HhNhi6hFT6vY0bRnBdLX9m/YRT7/4TIPAF
+      mis8vNCsIYnZ+WoVsHsdZpNDw+HHKGOyDigp0YUMCs58UmZc2stGbLvs3UNawa+I
+      HZl4ly/csPvnW8xRjyK0zrP2a5qTUJGhlGV06RDFRVWpuBsKgd1k/fgcGYrsIVhS
+      cETVeRRXiUX6bEsBTP8ccQbYYBP4EyKJroVYcmLeqHaFORDWgcwALQCHkdO8TGO6
+      wmbdJnKBOm82D3tll2d4yxE9r1FobYf/uJruI70N8L7Jl+NF+LWYtZuyTzOYK0F5
+      y3eBaCECgYEA+PCx5SfRzMod0yfKJvHx+hX2u9ZLRn+sW7HQZsVukVHTRAmgPN4P
+      ZG+olGMUgspuOGRJwhRU/HzcF4+kL8cvbP7kh9DjbVidvE9oVig8OQV50UHcaysK
+      LjfZUINdGdHGrOCm5rT1ZrEXe6eXT/PK5Jft+Ers0wY7uwycVD7k1e8CgYEA7Zu8
+      fttyqHoXcZZWrDHdWvsTym5Kiu/zxfh+Llax6JPYDfheZ1PiytsLJttolDP32/sm
+      DCI+10eaNNImRdVAei2idUuHnxPrAS/js+1n0jSMiO5GCUtFDreo60NxfedA/7xR
+      zT6b0vYMWR9fQ4MpbDUr1vxoOoPzfbp+9xmpBjsCgYEA7g+3/+4Ji29KAFFP19iO
+      UFvKvazcBco4uOOd6XorF5uJjsopy6uMSr8hFu59geo2Z4U4p/orn92D2KBMIki4
+      iOJlB6DyrPIOvjOuEp6doOYkrcHvGSlqrfJIxt8pHHTpKxAXbA9nktIOI/mMETCS
+      OfM05ro4KkIOwvz3TvVqf08CgYEAr+tgMeQ0DfznIpgWb8Mzikreqj/iPN/PcsG6
+      WoChk/ryOdWrv4DiJyLqLMjBswiO+HYIA2/PawB+caEt6QIsjMkAwSs8rFDI68YT
+      JoIdHgr+CduwSu1Joc3k6Nq0Sm1POIirX/R81kKJfeq2U3vmzVDItpGGcdyECJBt
+      tHFxLUUCgYEAiCpSXuFhBlBdvaRuyO9MHReiY26wmtVemWMZYbekxCMgthKhvPyd
+      BA8KA936pGXQXqQdSAIFYYTY+QM/ymIoDAc10ffMqDqyej8nlr7S5CtjqDVLBoJw
+      3hV9bnsVqWYZQviWaZSVcoC4fYrIFrS1Xr8slDDqGHO9cEQhWso5poE=
+      -----END RSA PRIVATE KEY-----
+    tokenCert: |
+      -----BEGIN CERTIFICATE-----
+      MIIDHzCCAgegAwIBAgIQF1TTKIxmGjjWWzWWVWpuVzANBgkqhkiG9w0BAQsFADAa
+      MRgwFgYDVQQDEw9oYXJib3ItdG9rZW4tY2EwHhcNMjYxMTI4MDk1NjQwWhcNMjcx
+      MTI4MDk1NjQwWjAaMRgwFgYDVQQDEw9oYXJib3ItdG9rZW4tY2EwggEiMA0GCSqG
+      SIb3DQEBAQUAA4IBDwAwggEKAoIBAQDnDkW4+h2V2Lb/N3Erw2y7c/H3HsqoWsRN
+      Vjj4xP+RmqkfXnxA9JM+brW6rz0cficcgCbQMl02lT8vlpDRiTZjcMk2OmI/8C4I
+      ApiPLuBvXBFNchK7CQw/ozvPmjXKXshe7Te5HUJ1EVJ2X8ARZ3PaU5izufUi43+3
+      MyBo/36KEepSGI/OTR6AoG0O11Lufzp4HnvrNUSz2ipzf8QhjhG/926pNKSsgxFC
+      Cmd4NeS1EAuUGW4kSaCKMEnY/P8FUE/cnLgnJAa37wp9tlY7fQVqss7B9CHj0s/M
+      mR/6ybkMwo6UWCA5mIaIHST3qSP196YkgH8ZPFimkUgP6nJth+gVAgMBAAGjYTBf
+      MA4GA1UdDwEB/wQEAwICpDAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUHAwIw
+      DwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUxkUbOvIZVd2QLZ1uFd4Fd7K+2NYw
+      DQYJKoZIhvcNAQELBQADggEBAIXL8Z3yaYU1SPFHjuo7yE6hC8HmL7kryeWmBrHo
+      Er7RXh9OzdfguJKDTIPqEku9Njbz/aGyjCY7b61asoSNcTAplAyiygk/8Dy4NgpG
+      wYw61ZLbAIuB5JR3U4m+YC9roycHEey/KNIhZpB3pl/C7QsRPkOt/ehG2Jb2KxAj
+      xWuNS8gL4CINwTmVzdvHyMBDWaZ9AE5pMOaPS04hxzObdbm20/klSrHOptxTvcxd
+      6wR5y5UBGmY8V/sOBLD3eEoabbamOpwLD8DiGbmyWrLMc2/SYhaftDC9WtKchrNF
+      VcrwpiJ0J2E0D7o0BBHipovJqmqElXXw2VFbC+8YgObpXYo=
+      -----END CERTIFICATE-----
+  jobservice:
+    secret: bt1RAspg0xcLOKcM
+  registry:
+    secret: AWWJN07YdiYTJm5C
+    credentials:
+      htpasswdString: harbor_registry_user:$2a$10$R7fLaPRtcY6RHB.p3WA4c.L3OD1a4xLi2E2keZmCKtE9hRh5T2FnS
+  # Base interne. fsGroup: 999 (forcé par le chart amont) remet le bit setgid et les droits de groupe
+  # sur le volume : PostgreSQL refuse alors de démarrer ("data directory ... has invalid permissions").
+  # Le conteneur d init amont ne corrige que pgdata et ignore les erreurs (|| true) : on le complète,
+  # on retire g+rwxs partout et on échoue explicitement si un dossier reste trop ouvert.
+  database:
+    internal:
+      extrInitContainers:
+        - name: data-permissions-fix
+          image: docker.io/goharbor/harbor-db:v2.15.4 # à aligner sur l image harbor-db du chart (version du chart amont)
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              D=/var/lib/postgresql/data/pgdata
+              [ -d "$D" ] || exit 0
+              chmod -R u+rwX,g-rwxs,o-rwx "$D"
+              bad=$(find "$D" -maxdepth 1 -type d -perm /2077)
+              if [ -n "$bad" ]; then echo "droits encore incorrects : $bad" >&2; ls -ld $bad >&2; exit 1; fi
+              ls -ld "$D" "$D"/pg*
+          volumeMounts:
+            - name: database-data
+              mountPath: /var/lib/postgresql/data
 # Credentials for the Helm OCI publisher robot account
 helmPublisher:
   username: "robot$helm-publisher"
