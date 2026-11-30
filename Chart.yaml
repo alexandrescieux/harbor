@@ -1,6 +1,6 @@
 apiVersion: v2
 name: harbor
-version: 1.19.2
+version: 1.19.4
 description: Deploy Harbor registry server
 type: application
 keywords:
@@ -12,7 +12,7 @@ home: https://goharbor.io/
 sources:
   - https://github.com/goharbor/harbor
   - https://github.com/goharbor/harbor-helm
-appVersion: 2.15.2
+appVersion: 2.15.4
 dependencies:
   - name: harbor
     version: 1.19.4
