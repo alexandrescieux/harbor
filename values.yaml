@@ -137,7 +137,7 @@ harbor:
     internal:
       extrInitContainers:
         - name: data-permissions-fix
-          image: docker.io/goharbor/harbor-db:v2.15.4 # à aligner sur l image harbor-db du chart (version du chart amont)
+          image: docker.io/goharbor/harbor-db:v2.16.0 # à aligner sur l image harbor-db du chart (version du chart amont)
           imagePullPolicy: IfNotPresent
           securityContext:
             privileged: false
