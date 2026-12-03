@@ -33,4 +33,4 @@ deploy:
         echo "Release $RELEASE absente du namespace $NAMESPACE : rien à déployer."
         exit 0
       fi
-    - helm upgrade "$RELEASE" --namespace "$NAMESPACE" --atomic --timeout 10m .
+    - helm upgrade "$RELEASE" --namespace "$NAMESPACE" --reset-values --atomic --timeout 10m .
