@@ -125,6 +125,11 @@ harbor:
       -----END CERTIFICATE-----
   jobservice:
     secret: bt1RAspg0xcLOKcM
+  trivy:
+    resources:
+      limits:
+        cpu: 200m
+        memory: 512Mi
   registry:
     secret: AWWJN07YdiYTJm5C
     credentials:
