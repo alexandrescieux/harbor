@@ -127,6 +127,9 @@ harbor:
     secret: bt1RAspg0xcLOKcM
   trivy:
     resources:
+      requests:
+        cpu: 50m
+        memory: 512Mi
       limits:
         cpu: 200m
         memory: 512Mi
